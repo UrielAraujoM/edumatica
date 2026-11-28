@@ -22,7 +22,7 @@
             animation: gradient-animation 15s ease infinite;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
             padding: 0.75rem;
             box-sizing: border-box;
         }
@@ -33,25 +33,28 @@
             100% { background-position: 0% 50%; }
         }
 
-        /* --- Estilos da Tela de Carregamento --- */
+        /* --- Estilos da Tela de Carregamento (Sem cortes nas laterais) --- */
         #loading-screen {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100dvh;
-            background-color: #000;
+            background-color: #0b193c;
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 1000;
             transition: opacity 1s ease-out;
+            padding: 1rem;
+            box-sizing: border-box;
         }
 
         #loading-screen img {
-            width: 100vw;
-            height: 100dvh;
-            object-fit: cover;
+            width: 100%;
+            height: 100%;
+            max-width: 600px;
+            object-fit: contain;
             opacity: 0;
         }
 
@@ -69,17 +72,19 @@
             width: 100%;
             max-width: 960px;
             background-color: white;
-            padding: 1.25rem;
+            padding: 1.15rem;
             border-radius: 1.5rem;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
+            margin: auto 0;
         }
 
         @media (min-width: 768px) {
             body {
+                align-items: center;
                 padding: 1.5rem;
             }
             .container {
@@ -102,21 +107,22 @@
         }
 
         .message-box {
-            padding: 0.75rem 1rem;
+            padding: 0.6rem 0.9rem;
             border-radius: 0.75rem;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-            font-weight: 600;
+            font-weight: 700;
             text-align: center;
             font-size: 0.95rem;
         }
         .message-correct { background-color: #dcfce7; color: #15803d; border: 1px solid #4ade80; }
         .message-incorrect { background-color: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
         .message-info { background-color: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+        .message-game-over { background-color: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
 
         .timer-display {
             color: #ea580c;
             font-weight: 700;
-            font-size: 1.5rem;
+            font-size: 1.4rem;
         }
 
         @media (min-width: 768px) {
@@ -136,35 +142,44 @@
     </div>
 
     <div id="game-container" class="container">
-        <h1 class="text-3xl md:text-5xl font-extrabold mb-3 md:mb-6 text-blue-800">EduMática</h1>
+        <div class="relative w-full flex justify-center items-center mb-2.5 md:mb-6">
+            <h1 class="text-3xl md:text-5xl font-extrabold text-blue-800">EduMática</h1>
+            <!-- Botão discreto para ativar/mutar som -->
+            <button id="mute-button" title="Alternar Som" class="absolute right-0 p-2 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-800 text-lg md:text-xl shadow-sm transition-all">
+                🔊
+            </button>
+        </div>
 
-        <!-- Seção de Status e Recorde (3 colunas no celular + Recorde abaixo; 4 colunas no PC) -->
-        <div class="grid grid-cols-3 md:grid-cols-4 gap-2 md:gap-4 w-full mb-3 md:mb-6 text-gray-700 text-sm md:text-lg font-semibold">
+        <!-- Seção de Status e Recorde -->
+        <div class="grid grid-cols-3 md:grid-cols-4 gap-2 md:gap-4 w-full mb-2.5 md:mb-6 text-gray-700 text-xs md:text-lg font-semibold">
             <div class="p-2 md:p-3 bg-blue-50 rounded-xl shadow-inner flex flex-col items-center justify-center">
                 <span>Vidas:</span>
-                <span id="lives-display" class="text-red-600 font-bold text-xl md:text-2xl">3</span>
+                <span id="lives-display" class="text-red-600 font-bold text-lg md:text-2xl">3</span>
             </div>
             <div class="p-2 md:p-3 bg-blue-50 rounded-xl shadow-inner flex flex-col items-center justify-center">
                 <span>Nível:</span>
-                <span id="level-display" class="text-blue-600 font-bold text-xl md:text-2xl">1</span>
+                <span id="level-display" class="text-blue-600 font-bold text-lg md:text-2xl">1</span>
             </div>
             <div class="p-2 md:p-3 bg-blue-50 rounded-xl shadow-inner flex flex-col items-center justify-center">
                 <span>Pontos:</span>
-                <span id="score-display" class="text-green-600 font-bold text-xl md:text-2xl">0</span>
+                <span id="score-display" class="text-green-600 font-bold text-lg md:text-2xl">0</span>
             </div>
-            <div class="p-2 md:p-3 bg-yellow-50 rounded-xl shadow-inner flex flex-col items-center justify-center col-span-3 md:col-span-1">
+            <div class="p-1.5 md:p-3 bg-yellow-50 rounded-xl shadow-inner flex flex-col items-center justify-center col-span-3 md:col-span-1">
                 <span>🏆 Recordista:</span>
-                <span id="highscore-display" class="text-yellow-600 font-bold text-sm md:text-base text-center">Nenhum</span>
+                <span id="highscore-display" class="text-yellow-600 font-bold text-xs md:text-base text-center">Nenhum</span>
             </div>
         </div>
 
         <!-- Timer Display -->
-        <div class="mb-2 md:mb-4 text-base md:text-lg font-medium text-gray-700">
+        <div class="mb-2 md:mb-3 text-sm md:text-lg font-medium text-gray-700">
             Tempo: <span id="timer-display" class="timer-display">--</span>
         </div>
 
+        <!-- Área de mensagens posicionada ACIMA da conta para não ser coberta pelo teclado -->
+        <div id="message-area" class="mb-2.5 md:mb-4 w-full max-w-md min-h-[42px] flex items-center justify-center"></div>
+
         <!-- Seção do problema e controles iniciais (Nome e Ano Escolar) -->
-        <div id="question-area" class="mb-4 md:mb-6 flex flex-col items-center w-full">
+        <div id="question-area" class="mb-3 md:mb-6 flex flex-col items-center w-full">
             <!-- Formulário de Identificação do Aluno (Visível antes de iniciar o jogo) -->
             <div id="initial-setup" class="flex flex-col items-center w-full mb-3 md:mb-4">
                 <!-- Campo para Nome do Aluno -->
@@ -191,27 +206,24 @@
             <p id="question-text" class="text-2xl md:text-4xl font-bold mb-3 md:mb-6 text-gray-900 text-center">Clique em Iniciar Jogo</p>
             
             <input type="number" inputmode="numeric" id="answer-input"
-                   class="px-4 py-2.5 md:py-3 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-all duration-300 w-full max-w-xs md:w-80 text-center text-xl md:text-2xl hidden"
+                   class="px-4 py-2 md:py-3 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-all duration-300 w-full max-w-xs md:w-80 text-center text-xl md:text-2xl hidden"
                    placeholder="Sua resposta">
         </div>
 
         <!-- Seção de botões -->
-        <div class="flex flex-col space-y-3 w-full max-w-xs md:w-80">
+        <div class="flex flex-col space-y-2.5 w-full max-w-xs md:w-80">
             <button id="start-button"
                     class="px-5 py-2.5 rounded-xl shadow-lg transition-all duration-300 ease-in-out bg-green-500 hover:bg-green-600 text-white font-bold w-full text-base md:text-lg">
                 Iniciar Jogo
             </button>
             <button id="stop-button"
-                    class="px-5 py-2.5 rounded-xl shadow-lg transition-all duration-300 ease-in-out bg-red-500 hover:bg-red-600 text-white font-bold w-full hidden text-base md:text-lg">
+                    class="px-5 py-2 rounded-xl shadow-lg transition-all duration-300 ease-in-out bg-red-500 hover:bg-red-600 text-white font-bold w-full hidden text-sm md:text-lg">
                 Parar Jogo
             </button>
         </div>
 
-        <!-- Área de mensagens para feedback -->
-        <div id="message-area" class="mt-3 md:mt-6 w-full min-h-[48px] md:min-h-[60px]"></div>
-
         <button id="play-again-button"
-                class="px-5 py-2.5 rounded-xl shadow-lg transition-all duration-300 ease-in-out bg-red-500 hover:bg-red-600 text-white font-bold mt-2 md:mt-6 hidden w-full max-w-xs md:w-80 text-base md:text-lg">
+                class="px-5 py-2.5 rounded-xl shadow-lg transition-all duration-300 ease-in-out bg-red-500 hover:bg-red-600 text-white font-bold mt-3 md:mt-6 hidden w-full max-w-xs md:w-80 text-base md:text-lg">
             Jogar Novamente
         </button>
     </div>
@@ -229,6 +241,7 @@
         let gameStarted = false;
         let timerInterval;
         let timeLeft;
+        let isMuted = false;
         const initialTimePerQuestion = 15;
 
         // Referências aos elementos HTML
@@ -248,12 +261,85 @@
         const initialSetup = document.getElementById('initial-setup');
         const playerNameInput = document.getElementById('player-name-input');
         const gradeButtons = document.querySelectorAll('.btn-grade');
+        const muteButton = document.getElementById('mute-button');
 
-        // Efeitos de Áudio
-        const audioCorrect = new Audio('https://freesound.org/data/previews/369/369796_5942461-lq.mp3');
-        const audioIncorrect = new Audio('https://freesound.org/data/previews/276/276602_5150824-lq.mp3');
-        const audioGameOver = new Audio('https://freesound.org/data/previews/477/477610_3232115-lq.mp3');
-        const audioLevelUp = new Audio('https://freesound.org/data/previews/270/270319_5056762-lq.mp3');
+        // --- Sistema de Som Nativo (Web Audio API - Funciona 100% Offline) ---
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, delay = 0, volume = 0.2) {
+            if (isMuted) return;
+            initAudio();
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        // Melodia alegre ao iniciar o jogo (Abertura)
+        function playStartSound() {
+            playTone(523.25, 'triangle', 0.15, 0.00, 0.22); // Dó5
+            playTone(659.25, 'triangle', 0.15, 0.10, 0.22); // Mi5
+            playTone(783.99, 'triangle', 0.15, 0.20, 0.22); // Sol5
+            playTone(1046.50, 'triangle', 0.30, 0.30, 0.25); // Dó6
+        }
+
+        // Som cristalino de acerto
+        function playCorrectSound() {
+            playTone(659.25, 'sine', 0.12, 0.00, 0.25); // Mi5
+            playTone(987.77, 'sine', 0.25, 0.09, 0.25); // Si5
+        }
+
+        // Som grave de erro
+        function playIncorrectSound() {
+            playTone(220.00, 'sawtooth', 0.18, 0.00, 0.18); // Lá3
+            playTone(164.81, 'sawtooth', 0.30, 0.14, 0.18); // Mi3
+        }
+
+        // Fanfarra de subida de nível
+        function playLevelUpSound() {
+            playTone(440.00, 'triangle', 0.12, 0.00, 0.22); // Lá4
+            playTone(554.37, 'triangle', 0.12, 0.10, 0.22); // Dó#5
+            playTone(659.25, 'triangle', 0.12, 0.20, 0.22); // Mi5
+            playTone(880.00, 'triangle', 0.35, 0.30, 0.25); // Lá5
+        }
+
+        // Som de fim de jogo
+        function playGameOverSound() {
+            playTone(392.00, 'triangle', 0.20, 0.00, 0.22); // Sol4
+            playTone(349.23, 'triangle', 0.20, 0.18, 0.22); // Fá4
+            playTone(329.63, 'triangle', 0.20, 0.36, 0.22); // Mi4
+            playTone(261.63, 'triangle', 0.45, 0.54, 0.25); // Dó4
+        }
+
+        // Botão de mudo/som
+        muteButton.addEventListener('click', () => {
+            isMuted = !isMuted;
+            muteButton.textContent = isMuted ? '🔇' : '🔊';
+            if (!isMuted) {
+                playTone(659.25, 'sine', 0.1, 0, 0.15);
+            }
+        });
 
         // Carregar recorde do computador
         function loadHighScore() {
@@ -291,6 +377,8 @@
         // Configuração dos botões de ano escolar (5º ao 9º)
         gradeButtons.forEach(button => {
             button.addEventListener('click', (e) => {
+                initAudio();
+                playTone(523.25, 'sine', 0.06, 0, 0.1);
                 selectedGrade = parseInt(e.target.getAttribute('data-grade'), 10);
                 gradeButtons.forEach(btn => {
                     btn.className = 'btn-grade px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-sm md:text-base font-bold bg-gray-200 text-gray-700 shadow-md transition-all';
@@ -308,7 +396,7 @@
         }
 
         function showMessage(message, type = 'info') {
-            messageArea.innerHTML = `<div class="message-box message-${type}">${message}</div>`;
+            messageArea.innerHTML = `<div class="message-box message-${type} w-full">${message}</div>`;
             if (type !== 'game-over') {
                 setTimeout(() => { messageArea.innerHTML = ''; }, 7000);
             }
@@ -344,8 +432,8 @@
             totalScore -= 10; 
             if (totalScore < 0) totalScore = 0;
             applyFeedbackStyle('incorrect'); 
-            audioIncorrect.play();
-            showMessage(`Tempo esgotado! A resposta era ${currentQuestion.answer}. -10 pontos! Vidas: ${lives}`, 'incorrect');
+            playIncorrectSound();
+            showMessage(`Tempo esgotado! A resposta era ${currentQuestion.answer}. -10 pts!`, 'incorrect');
             if (lives <= 0) { gameOver(); } else { setTimeout(generateQuestion, 1500); }
             updateUI();
         }
@@ -431,7 +519,7 @@
                 score += 10;
                 totalScore += 10;
                 applyFeedbackStyle('correct'); 
-                audioCorrect.play();
+                playCorrectSound();
                 showMessage('Correto! +10 pontos!', 'correct');
                 if (score >= level * 30) { levelUp(); } else { setTimeout(generateQuestion, 2000); }
             } else {
@@ -441,8 +529,8 @@
                 if (score < 0) score = 0;
                 if (totalScore < 0) totalScore = 0;
                 applyFeedbackStyle('incorrect'); 
-                audioIncorrect.play();
-                showMessage(`Errado! A resposta era ${currentQuestion.answer}. -10 pontos! Vidas: ${lives}`, 'incorrect');
+                playIncorrectSound();
+                showMessage(`Errado! A resposta era ${currentQuestion.answer}. -10 pts!`, 'incorrect');
                 if (lives <= 0) { gameOver(); } else {
                     answerInput.disabled = true;
                     setTimeout(() => { answerInput.disabled = false; generateQuestion(); }, 3500);
@@ -454,7 +542,7 @@
         function levelUp() {
             level += 1; 
             score = 0; 
-            audioLevelUp.play();
+            playLevelUpSound();
             showMessage(`Parabéns! Você avançou para o Nível ${level}!`, 'info');
             setTimeout(() => { generateQuestion(); }, 2000);
         }
@@ -463,12 +551,12 @@
             gameStarted = false; 
             clearInterval(timerInterval); 
             timerDisplay.textContent = '--';
-            audioGameOver.play();
+            playGameOverSound();
             
             const isNewRecord = checkAndSaveHighScore();
-            const recordMsg = isNewRecord ? " 🎉 Novo Recorde no Dispositivo!" : "";
+            const recordMsg = isNewRecord ? " 🎉 Novo Recorde!" : "";
             
-            showMessage(`Fim de Jogo! Suas vidas acabaram. Pontuação final: ${totalScore}.${recordMsg}`, 'game-over');
+            showMessage(`Fim de Jogo! Suas vidas acabaram.${recordMsg}`, 'game-over');
             questionText.textContent = `Game Over! Pontuação final: ${totalScore}`;
             
             answerInput.classList.add('hidden');
@@ -484,12 +572,12 @@
             gameStarted = false; 
             clearInterval(timerInterval); 
             timerDisplay.textContent = '--';
-            audioGameOver.play();
+            playGameOverSound();
             
             const isNewRecord = checkAndSaveHighScore();
-            const recordMsg = isNewRecord ? " 🎉 Novo Recorde no Dispositivo!" : "";
+            const recordMsg = isNewRecord ? " 🎉 Novo Recorde!" : "";
             
-            showMessage(`Jogo parado. Sua pontuação foi: ${totalScore}.${recordMsg}`, 'info');
+            showMessage(`Jogo parado. Pontuação: ${totalScore}.${recordMsg}`, 'info');
             questionText.textContent = `Jogo Parado! Pontuação final: ${totalScore}`;
             
             answerInput.classList.add('hidden');
@@ -503,6 +591,9 @@
         }
 
         function startGame() {
+            initAudio();
+            playStartSound();
+
             lives = 3; 
             score = 0; 
             totalScore = 0; 
@@ -548,6 +639,7 @@
                 }, 1000);
             }, 4000);
         });
+
         // Registro do Service Worker para funcionamento Offline (PWA)
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
