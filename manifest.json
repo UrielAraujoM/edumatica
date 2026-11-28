@@ -1,0 +1,22 @@
+{
+  "name": "EduMática - Jogo Educativo de Matemática",
+  "short_name": "EduMática",
+  "description": "Jogo educativo de matemática para alunos do 5º ao 9º ano do Ensino Fundamental.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e40af",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "image/edumatica_loading.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "image/edumatica_loading.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
