@@ -630,17 +630,28 @@
             if (event.key === 'Enter' && gameStarted) { checkAnswer(); }
         });
 
-        // Evento de Carregamento da Página
+        // Evento de Carregamento e Toque na Tela de Abertura (Libera o áudio no navegador)
+        let appEntered = false;
+
+        function enterGameScreen() {
+            if (appEntered) return;
+            appEntered = true;
+            
+            initAudio();
+            playStartSound(); // Toca a melodia de abertura assim que o usuário toca na capa
+            
+            loadingScreen.style.opacity = '0';
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                gameContainer.style.display = 'flex';
+                updateUI();
+            }, 600);
+        }
+
         window.addEventListener('load', () => {
             loadHighScore();
-            setTimeout(() => {
-                loadingScreen.style.opacity = '0';
-                setTimeout(() => {
-                    loadingScreen.style.display = 'none';
-                    gameContainer.style.display = 'flex';
-                    updateUI();
-                }, 1000);
-            }, 4000);
+            loadingScreen.addEventListener('click', enterGameScreen);
+            loadingScreen.addEventListener('touchstart', enterGameScreen, { passive: true });
         });
 
         // Registro do Service Worker para funcionamento Offline (PWA)
