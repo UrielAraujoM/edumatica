@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMática</title>
+    <!-- Inclui Tailwind CSS para estilização fácil e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #FFD700, #FF69B4, #8A2BE2, #00BFFF, #32CD32);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Estilos da Tela de Carregamento --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease-out;
+        }
+
+        #loading-screen img {
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            opacity: 0;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fade-in 1.5s ease-in forwards;
+        }
+
+        /* --- Estilos do Container do Jogo --- */
+        .container {
+            max-width: 960px;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .input-correct {
+            border-color: #22c55e;
+            transform: scale(1.05);
+            transition: transform 0.5s ease-out, border-color 0.3s ease-out;
+        }
+
+        .input-incorrect {
+            border-color: #ef4444;
+            transform: scale(1.05);
+            transition: transform 0.5s ease-out, border-color 0.3s ease-out;
+        }
+
+        .message-box {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            font-weight: 600;
+            text-align: center;
+        }
+        .message-correct { background-color: #dcfce7; color: #15803d; border: 1px solid #4ade80; }
+        .message-incorrect { background-color: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
+        .message-info { background-color: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+
+        .timer-display {
+            color: #ea580c;
+            font-weight: 700;
+            font-size: 1.875rem;
+        }
+
+        #game-container {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-screen">
+        <img src="image/edumatica_loading.png" alt="EduMática Loading Screen" class="fade-in">
+    </div>
+
+    <div id="game-container" class="container">
+        <h1 class="text-5xl font-extrabold mb-6 text-blue-800">EduMática</h1>
+
+        <!-- Seção de Status e Recorde do Computador -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full mb-6 text-gray-700 text-lg font-semibold">
+            <div class="p-3 bg-blue-50 rounded-xl shadow-inner flex flex-col items-center">
+                Vidas: <span id="lives-display" class="text-red-600 font-bold text-2xl">3</span>
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl shadow-inner flex flex-col items-center">
+                Nível: <span id="level-display" class="text-blue-600 font-bold text-2xl">1</span>
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl shadow-inner flex flex-col items-center">
+                Pontos: <span id="score-display" class="text-green-600 font-bold text-2xl">0</span>
+            </div>
+            <div class="p-3 bg-yellow-50 rounded-xl shadow-inner flex flex-col items-center col-span-2 md:col-span-1">
+                🏆 Recordista: <span id="highscore-display" class="text-yellow-600 font-bold text-base text-center">Nenhum</span>
+            </div>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="mb-4">
+            Tempo: <span id="timer-display" class="timer-display">--</span>
+        </div>
+
+        <!-- Seção do problema e controles iniciais (Nome e Ano Escolar) -->
+        <div id="question-area" class="mb-6 flex flex-col items-center w-full">
+            <!-- Formulário de Identificação do Aluno (Visível antes de iniciar o jogo) -->
+            <div id="initial-setup" class="flex flex-col items-center w-full mb-4">
+                <!-- Campo para Nome do Aluno -->
+                <div id="player-name-section" class="mb-4 flex flex-col items-center w-full md:w-80">
+                    <label class="block text-gray-700 font-bold mb-1 text-base">Seu Nome ou Apelido:</label>
+                    <input type="text" id="player-name-input" 
+                           class="px-4 py-2 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-blue-500 w-full text-center text-lg" 
+                           placeholder="Ex: Aluno(a)">
+                </div>
+
+                <!-- Seletor de Ano Escolar (5º ao 9º Ano) -->
+                <div id="grade-selection" class="flex flex-col items-center">
+                    <label class="block text-gray-700 font-bold mb-2 text-base">Escolha o seu ano escolar:</label>
+                    <div class="flex flex-wrap justify-center gap-2 md:gap-3">
+                        <button data-grade="5" class="btn-grade px-4 py-2 rounded-lg font-bold bg-blue-600 text-white shadow-md transition-all">5º Ano</button>
+                        <button data-grade="6" class="btn-grade px-4 py-2 rounded-lg font-bold bg-gray-200 text-gray-700 shadow-md transition-all">6º Ano</button>
+                        <button data-grade="7" class="btn-grade px-4 py-2 rounded-lg font-bold bg-gray-200 text-gray-700 shadow-md transition-all">7º Ano</button>
+                        <button data-grade="8" class="btn-grade px-4 py-2 rounded-lg font-bold bg-gray-200 text-gray-700 shadow-md transition-all">8º Ano</button>
+                        <button data-grade="9" class="btn-grade px-4 py-2 rounded-lg font-bold bg-gray-200 text-gray-700 shadow-md transition-all">9º Ano</button>
+                    </div>
+                </div>
+            </div>
+
+            <p id="question-text" class="text-4xl font-bold mb-6 text-gray-900">Clique em Iniciar Jogo</p>
+            
+            <input type="number" id="answer-input"
+                   class="px-4 py-3 rounded-lg border-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-all duration-300 w-full md:w-80 text-center text-2xl hidden"
+                   placeholder="Sua resposta">
+        </div>
+
+        <!-- Seção de botões -->
+        <div class="flex flex-col space-y-4 w-full md:w-80">
+            <button id="start-button"
+                    class="px-5 py-2 rounded-xl shadow-lg transition-all duration-300 ease-in-out bg-green-500 hover:bg-green-600 text-white font-bold w-full">
+                Iniciar Jogo
+            </button>
+            <button id="stop-button"
+                    class="px-5 py-2 rounded-xl shadow-lg transition-all duration-300 ease-in-out bg-red-500 hover:bg-red-600 text-white font-bold w-full hidden">
+                Parar Jogo
+            </button>
+        </div>
+
+        <!-- Área de mensagens para feedback -->
+        <div id="message-area" class="mt-6 w-full md:w-full min-h-[60px]"></div>
+
+        <button id="play-again-button"
+                class="px-5 py-2 rounded-xl shadow-lg transition-all duration-300 ease-in-out bg-red-500 hover:bg-red-600 text-white font-bold mt-6 hidden w-full md:w-80">
+            Jogar Novamente
+        </button>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let lives = 3;
+        let score = 0;
+        let totalScore = 0;
+        let level = 1;
+        let highScore = 0;
+        let highScorePlayer = "Nenhum";
+        let selectedGrade = 5;
+        let currentQuestion = {};
+        let gameStarted = false;
+        let timerInterval;
+        let timeLeft;
+        const initialTimePerQuestion = 15;
+
+        // Referências aos elementos HTML
+        const livesDisplay = document.getElementById('lives-display');
+        const levelDisplay = document.getElementById('level-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const highScoreDisplay = document.getElementById('highscore-display');
+        const questionText = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const startButton = document.getElementById('start-button');
+        const stopButton = document.getElementById('stop-button');
+        const messageArea = document.getElementById('message-area');
+        const playAgainButton = document.getElementById('play-again-button');
+        const timerDisplay = document.getElementById('timer-display');
+        const loadingScreen = document.getElementById('loading-screen');
+        const gameContainer = document.getElementById('game-container');
+        const initialSetup = document.getElementById('initial-setup');
+        const playerNameInput = document.getElementById('player-name-input');
+        const gradeButtons = document.querySelectorAll('.btn-grade');
+
+        // Efeitos de Áudio
+        const audioCorrect = new Audio('https://freesound.org/data/previews/369/369796_5942461-lq.mp3');
+        const audioIncorrect = new Audio('https://freesound.org/data/previews/276/276602_5150824-lq.mp3');
+        const audioGameOver = new Audio('https://freesound.org/data/previews/477/477610_3232115-lq.mp3');
+        const audioLevelUp = new Audio('https://freesound.org/data/previews/270/270319_5056762-lq.mp3');
+
+        // Carregar recorde do computador
+        function loadHighScore() {
+            const savedHighScore = localStorage.getItem('edumatica_highscore');
+            const savedPlayer = localStorage.getItem('edumatica_highscore_player');
+            
+            if (savedHighScore !== null && savedPlayer !== null) {
+                highScore = parseInt(savedHighScore, 10);
+                highScorePlayer = savedPlayer;
+                highScoreDisplay.textContent = `${highScorePlayer} (${highScore} pts)`;
+            } else {
+                highScore = 0;
+                highScorePlayer = "Nenhum";
+                highScoreDisplay.textContent = "Nenhum";
+            }
+        }
+
+        // Salvar recorde e associar ao nome digitado
+        function checkAndSaveHighScore() {
+            const currentName = playerNameInput.value.trim() || "Aluno(a)";
+            
+            if (totalScore > highScore) {
+                highScore = totalScore;
+                highScorePlayer = currentName;
+                
+                localStorage.setItem('edumatica_highscore', highScore);
+                localStorage.setItem('edumatica_highscore_player', highScorePlayer);
+                
+                highScoreDisplay.textContent = `${highScorePlayer} (${highScore} pts)`;
+                return true;
+            }
+            return false;
+        }
+
+        // Configuração dos botões de ano escolar (5º ao 9º)
+        gradeButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                selectedGrade = parseInt(e.target.getAttribute('data-grade'), 10);
+                gradeButtons.forEach(btn => {
+                    btn.className = 'btn-grade px-4 py-2 rounded-lg font-bold bg-gray-200 text-gray-700 shadow-md transition-all';
+                });
+                e.target.className = 'btn-grade px-4 py-2 rounded-lg font-bold bg-blue-600 text-white shadow-md transition-all';
+            });
+        });
+
+        // Atualização da Interface
+        function updateUI() {
+            livesDisplay.textContent = lives;
+            levelDisplay.textContent = level;
+            scoreDisplay.textContent = totalScore;
+            checkAndSaveHighScore();
+        }
+
+        function showMessage(message, type = 'info') {
+            messageArea.innerHTML = `<div class="message-box message-${type}">${message}</div>`;
+            if (type !== 'game-over') {
+                setTimeout(() => { messageArea.innerHTML = ''; }, 7000);
+            }
+        }
+
+        function applyFeedbackStyle(type) {
+            answerInput.classList.add(`input-${type}`);
+            setTimeout(() => { answerInput.classList.remove(`input-${type}`); }, 500);
+        }
+
+        // Gerenciamento do Temporizador
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = initialTimePerQuestion - (level - 1) * 2;
+            if (timeLeft < 5) timeLeft = 5;
+            timerDisplay.textContent = timeLeft;
+            timerDisplay.style.color = '#ea580c';
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                if (timeLeft <= 5 && timeLeft > 0) {
+                    timerDisplay.style.color = '#dc2626';
+                } else if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            lives -= 1; 
+            totalScore -= 10; 
+            if (totalScore < 0) totalScore = 0;
+            applyFeedbackStyle('incorrect'); 
+            audioIncorrect.play();
+            showMessage(`Tempo esgotado! A resposta era ${currentQuestion.answer}. -10 pontos! Vidas: ${lives}`, 'incorrect');
+            if (lives <= 0) { gameOver(); } else { setTimeout(generateQuestion, 1500); }
+            updateUI();
+        }
+
+        // Algoritmo de Geração de Problemas por Série (5º ao 9º)
+        function generateQuestion() {
+            messageArea.innerHTML = ''; answerInput.value = ''; clearFeedbackStyle();
+            let num1, num2, operator, correctAnswer;
+            const maxNum = level * 6 + 10;
+            const operators = ['+', '-', '*', '/'];
+            operator = operators[Math.floor(Math.random() * operators.length)];
+
+            if (selectedGrade === 5) {
+                // 5º Ano: Números naturais e operações fundamentais
+                switch (operator) {
+                    case '+': num1 = Math.floor(Math.random() * maxNum) + 1; num2 = Math.floor(Math.random() * maxNum) + 1; correctAnswer = num1 + num2; break;
+                    case '-': num1 = Math.floor(Math.random() * maxNum) + 5; num2 = Math.floor(Math.random() * num1) + 1; correctAnswer = num1 - num2; break;
+                    case '*': num1 = Math.floor(Math.random() * 5) + 1; num2 = Math.floor(Math.random() * 10) + 1; correctAnswer = num1 * num2; break;
+                    case '/': num2 = Math.floor(Math.random() * 5) + 2; num1 = num2 * (Math.floor(Math.random() * 5) + 1); correctAnswer = num1 / num2; break;
+                }
+                currentQuestion = { question: `${num1} ${operator} ${num2} = ?`, answer: correctAnswer };
+            } else if (selectedGrade === 6) {
+                // 6º Ano: Tabuadas estendidas e números maiores
+                switch (operator) {
+                    case '+': num1 = Math.floor(Math.random() * (maxNum * 2)) + 10; num2 = Math.floor(Math.random() * (maxNum * 2)) + 10; correctAnswer = num1 + num2; break;
+                    case '-': num1 = Math.floor(Math.random() * (maxNum * 2)) + 20; num2 = Math.floor(Math.random() * num1) + 1; correctAnswer = num1 - num2; break;
+                    case '*': num1 = Math.floor(Math.random() * 10) + 2; num2 = Math.floor(Math.random() * 10) + 2; correctAnswer = num1 * num2; break;
+                    case '/': num2 = Math.floor(Math.random() * 9) + 2; num1 = num2 * (Math.floor(Math.random() * 10) + 1); correctAnswer = num1 / num2; break;
+                }
+                currentQuestion = { question: `${num1} ${operator} ${num2} = ?`, answer: correctAnswer };
+            } else if (selectedGrade === 7) {
+                // 7º Ano: Introdução de números inteiros negativos (Adição e Subtração)
+                if (operator === '*' || operator === '/') operator = Math.random() < 0.5 ? '+' : '-';
+                num1 = (Math.floor(Math.random() * maxNum) + 1) * (Math.random() < 0.5 ? -1 : 1);
+                num2 = (Math.floor(Math.random() * maxNum) + 1) * (Math.random() < 0.5 ? -1 : 1);
+                correctAnswer = operator === '+' ? num1 + num2 : num1 - num2;
+                
+                const strNum1 = num1 < 0 ? `(${num1})` : `${num1}`;
+                const strNum2 = num2 < 0 ? `(${num2})` : `${num2}`;
+                currentQuestion = { question: `${strNum1} ${operator} ${strNum2} = ?`, answer: correctAnswer };
+            } else if (selectedGrade === 8) {
+                // 8º Ano: Multiplicação e Divisão com regras de sinais
+                if (operator === '+' || operator === '-') operator = Math.random() < 0.5 ? '*' : '/';
+                const isNeg1 = Math.random() < 0.5;
+                const isNeg2 = Math.random() < 0.5;
+                if (operator === '*') {
+                    num1 = (Math.floor(Math.random() * 8) + 2) * (isNeg1 ? -1 : 1);
+                    num2 = (Math.floor(Math.random() * 8) + 2) * (isNeg2 ? -1 : 1);
+                    correctAnswer = num1 * num2;
+                } else {
+                    num2 = (Math.floor(Math.random() * 6) + 2) * (isNeg2 ? -1 : 1);
+                    let mult = (Math.floor(Math.random() * 8) + 2) * (isNeg1 ? -1 : 1);
+                    num1 = num2 * mult;
+                    correctAnswer = num1 / num2;
+                }
+                const strNum1 = num1 < 0 ? `(${num1})` : `${num1}`;
+                const strNum2 = num2 < 0 ? `(${num2})` : `${num2}`;
+                currentQuestion = { question: `${strNum1} ${operator} ${strNum2} = ?`, answer: correctAnswer };
+            } else {
+                // 9º Ano: Mistura completa com inteiros negativos
+                const isNeg1 = Math.random() < 0.5;
+                const isNeg2 = Math.random() < 0.5;
+                switch (operator) {
+                    case '+': num1 = (Math.floor(Math.random() * maxNum) + 1) * (isNeg1 ? -1 : 1); num2 = (Math.floor(Math.random() * maxNum) + 1) * (isNeg2 ? -1 : 1); correctAnswer = num1 + num2; break;
+                    case '-': num1 = (Math.floor(Math.random() * maxNum) + 1) * (isNeg1 ? -1 : 1); num2 = (Math.floor(Math.random() * maxNum) + 1) * (isNeg2 ? -1 : 1); correctAnswer = num1 - num2; break;
+                    case '*': num1 = (Math.floor(Math.random() * 10) + 1) * (isNeg1 ? -1 : 1); num2 = (Math.floor(Math.random() * 10) + 1) * (isNeg2 ? -1 : 1); correctAnswer = num1 * num2; break;
+                    case '/': num2 = (Math.floor(Math.random() * 8) + 2) * (isNeg2 ? -1 : 1); let mult = (Math.floor(Math.random() * 10) + 1) * (isNeg1 ? -1 : 1); num1 = num2 * mult; correctAnswer = num1 / num2; break;
+                }
+                const strNum1 = num1 < 0 ? `(${num1})` : `${num1}`;
+                const strNum2 = num2 < 0 ? `(${num2})` : `${num2}`;
+                currentQuestion = { question: `${strNum1} ${operator} ${strNum2} = ?`, answer: correctAnswer };
+            }
+
+            questionText.textContent = currentQuestion.question; 
+            answerInput.focus(); 
+            startTimer();
+        }
+
+        // Verificação da Resposta
+        function checkAnswer() {
+            if (!gameStarted) return;
+            clearInterval(timerInterval);
+            const userAnswer = parseInt(answerInput.value, 10);
+            if (isNaN(userAnswer)) {
+                showMessage('Por favor, digite um número válido.', 'info'); startTimer(); return;
+            }
+            if (userAnswer === currentQuestion.answer) {
+                score += 10;
+                totalScore += 10;
+                applyFeedbackStyle('correct'); 
+                audioCorrect.play();
+                showMessage('Correto! +10 pontos!', 'correct');
+                if (score >= level * 30) { levelUp(); } else { setTimeout(generateQuestion, 2000); }
+            } else {
+                lives -= 1; 
+                score -= 10; 
+                totalScore -= 10;
+                if (score < 0) score = 0;
+                if (totalScore < 0) totalScore = 0;
+                applyFeedbackStyle('incorrect'); 
+                audioIncorrect.play();
+                showMessage(`Errado! A resposta era ${currentQuestion.answer}. -10 pontos! Vidas: ${lives}`, 'incorrect');
+                if (lives <= 0) { gameOver(); } else {
+                    answerInput.disabled = true;
+                    setTimeout(() => { answerInput.disabled = false; generateQuestion(); }, 3500);
+                }
+            }
+            updateUI();
+        }
+
+        function levelUp() {
+            level += 1; 
+            score = 0; 
+            audioLevelUp.play();
+            showMessage(`Parabéns! Você avançou para o Nível ${level}!`, 'info');
+            setTimeout(() => { generateQuestion(); }, 2000);
+        }
+
+        function gameOver() {
+            gameStarted = false; 
+            clearInterval(timerInterval); 
+            timerDisplay.textContent = '--';
+            audioGameOver.play();
+            
+            const isNewRecord = checkAndSaveHighScore();
+            const recordMsg = isNewRecord ? " 🎉 Novo Recorde no Computador!" : "";
+            
+            showMessage(`Fim de Jogo! Suas vidas acabaram. Pontuação final: ${totalScore}.${recordMsg}`, 'game-over');
+            questionText.textContent = `Game Over! Pontuação final: ${totalScore}`;
+            
+            answerInput.classList.add('hidden');
+            answerInput.disabled = true;
+            
+            startButton.classList.add('hidden'); 
+            stopButton.classList.add('hidden');
+            playAgainButton.classList.remove('hidden');
+            initialSetup.classList.remove('hidden');
+        }
+
+        function stopGame() {
+            gameStarted = false; 
+            clearInterval(timerInterval); 
+            timerDisplay.textContent = '--';
+            audioGameOver.play();
+            
+            const isNewRecord = checkAndSaveHighScore();
+            const recordMsg = isNewRecord ? " 🎉 Novo Recorde no Computador!" : "";
+            
+            showMessage(`Jogo parado. Sua pontuação foi: ${totalScore}.${recordMsg}`, 'info');
+            questionText.textContent = `Jogo Parado! Pontuação final: ${totalScore}`;
+            
+            answerInput.classList.add('hidden');
+            answerInput.disabled = true;
+            
+            startButton.classList.add('hidden'); 
+            stopButton.classList.add('hidden');
+            playAgainButton.classList.remove('hidden');
+            initialSetup.classList.remove('hidden');
+            updateUI();
+        }
+
+        function startGame() {
+            lives = 3; 
+            score = 0; 
+            totalScore = 0; 
+            level = 1; 
+            gameStarted = true; 
+            
+            loadHighScore();
+            updateUI();
+            
+            initialSetup.classList.add('hidden');
+            answerInput.classList.remove('hidden');
+            answerInput.disabled = false;
+            
+            generateQuestion();
+            
+            startButton.classList.add('hidden'); 
+            stopButton.classList.remove('hidden');
+            playAgainButton.classList.add('hidden');
+            messageArea.innerHTML = '';
+        }
+
+        function clearFeedbackStyle() {
+            answerInput.classList.remove('input-correct', 'input-incorrect');
+        }
+
+        // Registradores de Eventos
+        startButton.addEventListener('click', startGame);
+        playAgainButton.addEventListener('click', startGame);
+        stopButton.addEventListener('click', stopGame);
+        answerInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && gameStarted) { checkAnswer(); }
+        });
+
+        // Evento de Carregamento da Página
+        window.addEventListener('load', () => {
+            loadHighScore();
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    gameContainer.style.display = 'flex';
+                    updateUI();
+                }, 1000);
+            }, 4000);
+        });
+    </script>
+</body>
+</html>
